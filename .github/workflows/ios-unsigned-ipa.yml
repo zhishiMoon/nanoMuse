@@ -2,7 +2,8 @@ name: iOS · unsigned IPA
 
 # Build the iOS app (Release, scheme Minis in android/src/ios) without signing and package
 # the .app as an unsigned IPA, to be re-signed by the user (e.g. with an enterprise
-# certificate in a signing tool). Manual only; no secrets.
+# certificate in a signing tool). Manual only; no secrets. Publishes a GitHub release
+# with the IPA attached (tag ios-unsigned-<run number>).
 # Dependency setup and the native-dependency cache follow ios-check.yml and
 # ios-testflight.yml; the unsigned xcodebuild invocation follows ios-check.yml
 # (CODE_SIGNING_ALLOWED=NO) with the Release configuration ios-testflight.yml archives.
@@ -16,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write # create the release and its tag
 
 jobs:
   unsigned-ipa:
@@ -110,6 +111,19 @@ jobs:
           path: android/src/ios/build/nanoMuse-unsigned.ipa
           retention-days: 14
           if-no-files-found: error
+
+      - name: Publish release with unsigned IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="ios-unsigned-${{ github.run_number }}"
+          gh release create "$tag" \
+            android/src/ios/build/nanoMuse-unsigned.ipa \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "iOS unsigned IPA #${{ github.run_number }} ($(date -u +%Y-%m-%d))" \
+            --notes "Unsigned iOS IPA (Release, scheme Minis, CODE_SIGNING_ALLOWED=NO). Re-sign it yourself (e.g. enterprise certificate in a signing tool) before installing. Build run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} Commit: ${{ github.sha }}"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
