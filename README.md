@@ -1,4 +1,4 @@
-<p align="center">
+<blockquote><strong>个人 fork 说明（zhishiMoon）</strong><br>这是 zhishiMoon 的个人 fork，用途是把个人任务助理需求融进 nanoMuse。本 fork 新增 <code>ios-unsigned-ipa</code> workflow，自动编译未签名 iOS IPA 并发布到 <a href="https://github.com/zhishiMoon/nanoMuse/releases">Release</a>。<br><strong>安装方法</strong>：下载 Release 中的 <code>nanoMuse-unsigned.ipa</code>，用全能签以企业签重签后安装。<br>上游项目：<a href="https://github.com/nano-muse/nanoMuse">nano-muse/nanoMuse</a>，GPL-3.0 协议。致谢上游作者与社区；以下为上游原有 README 内容，未作改动。</blockquote><hr><p align="center">
   <img src="https://raw.githubusercontent.com/nano-muse/nanoMuse/main/assets/brand/nanomuse-cover.png" alt="nanoMuse: an open-source personal agent for every device you own">
 </p>
 
