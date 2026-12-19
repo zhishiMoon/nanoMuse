@@ -101,7 +101,7 @@ jobs:
           rm -rf build/Payload build/nanoMuse-unsigned.ipa
           mkdir -p build/Payload
           cp -R "$app_path" build/Payload/
-          (cd build && zip -qry nanoMuse-unsigned.ipa Payload)
+          payload_app="build/Payload/$(basename "$app_path")"; echo "Stripping PlugIns/Watch/provisioning/entitlement residue from $payload_app for enterprise re-signing"; ls -la "$payload_app" || true; rm -rf "$payload_app/PlugIns" "$payload_app/Watch" "$payload_app/embedded.mobileprovision" "$payload_app/_CodeSignature" "$payload_app/SC_Info"; find "$payload_app" -name '*.appex' -prune -exec rm -rf {} +; find "$payload_app" -name 'embedded.mobileprovision' -delete; find "$payload_app" -name '*.entitlements' -delete; echo "After strip:"; ls -la "$payload_app"; test ! -e "$payload_app/PlugIns"; test ! -e "$payload_app/Watch"; test ! -e "$payload_app/embedded.mobileprovision"; if find "$payload_app" -name '*.appex' -print -quit | grep -q .; then echo "ERROR: .appex still present after strip" >&2; exit 1; fi; (cd build && zip -qry nanoMuse-unsigned.ipa Payload)
           ls -lh build/nanoMuse-unsigned.ipa
           unzip -l build/nanoMuse-unsigned.ipa | sed -n '1,50p'
 
